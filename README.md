@@ -6,11 +6,13 @@ A native, TV-first launcher and management toolkit by Robonavigators, based on t
 
 **Development status:** Phase 1 / MVP in progress. Not a stable release. Successful main builds may be published automatically to GitHub Latest as explicitly labeled debug-signed development releases after build, lint, unit tests, TV emulator navigation, and exact APK installation/launch checks pass. No physical TV compatibility or performance claim is made until measured. The final license for newly authored Robonavigators code awaits owner approval; see [LICENSE-STATUS.md](LICENSE-STATUS.md).
 
-## Install on your TV (no computer or ADB)
+## Install from your Android phone or directly on TV
 
 [**Download HomeScreen TV (optimized APK)**](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-dev-optimized.apk) · [All releases and checksums](https://github.com/Robonavigators/HomeScreen-TV/releases/latest)
 
 On an Android TV / Google TV that supports sideloading, use a TV browser or a downloader app to open the APK link, then follow Android's installation prompt. Alternatively, download the APK on your phone and transfer it to the TV. See the [remote-only installation guide](docs/INSTALL.md) for steps, compatibility, updates and safe recovery.
+
+**Phone installer:** [Download the HomeScreen TV Installer APK](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-Installer.apk) when the companion is published. It uses explicitly authorized USB ADB (OTG/device port), or an already-enabled authenticated legacy network ADB endpoint, to download, verify and install only this launcher. See [Phone installer](docs/PHONE-INSTALLER.md). Physical USB/TV pairing is not yet validated.
 
 The APK is a development build, not a firmware image or stable release. Keep your stock launcher installed. Actual physical TV compatibility has not yet been verified.
 
@@ -21,7 +23,7 @@ The APK is a development build, not a firmware image or stable release. Keep you
 - TV Control: visible launchable apps, system/user filtering, package and version details, app launch and system app information; local internal storage and selected-file metadata; system information, RAM, display and uptime; local network status, routes, DNS and an explicit DNS-resolution test.
 - Native controls, no mandatory cloud or smart home. Unsupported readings are labeled unavailable.
 
-The development build does not disable system apps, enable ADB, clear other apps' caches, install APKs or take over Home automatically. Full debloating, APK installer, secure companion/file transfer and optional Home Assistant are later milestones, not implemented features. Storage is read-only and limited to Android's supported APIs.
+The development build does not disable system apps, enable ADB, clear other apps' caches, install APKs or take over Home automatically. Full debloating, an on-TV APK installer, secure companion/file transfer and optional Home Assistant are later milestones, not implemented features. Storage is read-only and limited to Android's supported APIs.
 
 ## Build
 

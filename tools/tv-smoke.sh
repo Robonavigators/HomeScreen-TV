@@ -33,7 +33,7 @@ done
 [[ "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
 adb shell pm list features | grep -Fx 'feature:android.software.leanback' | tee tv-evidence/tv-features.txt
 adb shell input keyevent KEYCODE_WAKEUP
-(cd launcher && bash gradlew --no-daemon assembleDebug assembleDebugAndroidTest)
+(cd launcher && bash gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest)
 APP=com.robonavigators.homescreentv
 HOME_ACTIVITY="$APP/com.gathin.tvhome.MainActivity"
 adb install -r launcher/app/build/outputs/apk/debug/app-debug.apk
@@ -65,4 +65,4 @@ done
   grep -H -E 'TotalTime|WaitTime' tv-evidence/startup-*.txt
   echo 'PSS snapshots (KiB):'
   grep -H -E 'TOTAL PSS|TOTAL +[0-9]+' tv-evidence/memory-*.txt || true
-} >> "$GITHUB_STEP_SUMMARY"
+} | tee -a "$GITHUB_STEP_SUMMARY"
