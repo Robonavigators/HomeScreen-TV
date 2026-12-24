@@ -3824,6 +3824,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         addInputRow(rows, popup, R.drawable.ic_settings, getString(R.string.tv_control), -1, () ->
                 startActivity(new Intent(this, TvControlActivity.class)));
+        addInputRow(rows, popup, R.drawable.ic_settings, getString(R.string.home_assistant_panel), -1, () ->
+                startActivity(new Intent(this, HomeAssistantActivity.class)));
         addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
         if (launcherSettingsButton) {
             addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
@@ -3845,6 +3847,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
         addSettingsMenuRow(rows, popup, R.string.tv_control, () -> startActivity(new Intent(this, TvControlActivity.class)));
+        addSettingsMenuRow(rows, popup, R.string.home_assistant_panel, () -> startActivity(new Intent(this, HomeAssistantActivity.class)));
         if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
         // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the

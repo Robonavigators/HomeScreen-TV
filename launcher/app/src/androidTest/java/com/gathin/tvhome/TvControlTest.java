@@ -46,5 +46,23 @@ public class TvControlTest {
         focus("Applications"); device.pressDPadDown(); focus("System"); device.pressDPadRight(); focus("Network"); device.pressDPadCenter(); see("Network");
         see("DNS test not run.");
         device.pressBack(); see("Your TV. Your control."); focus("Applications");
+        // Remote navigation reaches the optional smart-home panel without a configured server.
+        device.pressDPadDown(); focus("System");
+        device.pressDPadDown(); focus("Launcher settings");
+        device.pressDPadDown(); focus("Home Assistant");
+        device.pressDPadCenter(); see("Home Assistant"); see("Connect to Home Assistant");
+        see("Not connected. Set up your Home Assistant server.");
+        // Fixture parsing: accept lights/switches, reject lock entities and mark unknown state.
+        try {
+            java.util.List<HomeAssistantApi.Device> devices = HomeAssistantApi.parseDevices(
+                "[{\"entity_id\":\"light.desk\",\"state\":\"on\",\"attributes\":{\"friendly_name\":\"Desk\"}}," +
+                "{\"entity_id\":\"switch.lamp\",\"state\":\"unknown\"}," +
+                "{\"entity_id\":\"lock.front_door\",\"state\":\"locked\"}]");
+            assertEquals(2, devices.size());
+            assertEquals("light.desk", devices.get(0).id);
+            assertTrue(devices.get(0).controllable());
+            assertFalse(devices.get(1).controllable());
+        } catch (Exception e) { throw new AssertionError(e); }
+        device.pressBack(); see("Your TV. Your control.");
     }
 }

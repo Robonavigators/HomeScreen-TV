@@ -28,6 +28,11 @@
             android:text="@string/tv_control" />
 
         <TextView
+            android:id="@+id/homeAssistantChoice"
+            style="@style/SettingsRow"
+            android:text="@string/home_assistant_panel" />
+
+        <TextView
             android:id="@+id/reorderChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp"

@@ -19,9 +19,10 @@ The APK is a development build, not a firmware image or stable release. Keep you
 - Original native Java/XML CleanYourTV launcher, app grid/dock, focus, reordering, settings, themes and clock.
 - A separate package (`com.robonavigators.homescreentv`), original branding, and TV Control via Launcher settings or the Home settings menu (hold OK on the gear).
 - TV Control: visible launchable apps, system/user filtering, package and version details, app launch and system app information; local internal storage and selected-file metadata; system information, RAM, display and uptime; local network status, routes, DNS and an explicit DNS-resolution test.
+- Optional [Home Assistant panel](docs/HOME-ASSISTANT.md): explicit connection setup, light and switch state, TV-remote confirmed on/off actions and state verification. No smart-home connection is required for the launcher.
 - Native controls, no mandatory cloud or smart home. Unsupported readings are labeled unavailable.
 
-The development build does not disable system apps, enable ADB, clear other apps' caches, install APKs or take over Home automatically. Full debloating, APK installer, secure companion/file transfer and optional Home Assistant are later milestones, not implemented features. Storage is read-only and limited to Android's supported APIs.
+The development build does not disable system apps, enable ADB, clear other apps' caches, install APKs or take over Home automatically. Full debloating, APK installer, secure companion/file transfer and additional smart-home features are later milestones, not implemented features. Storage is read-only and limited to Android's supported APIs.
 
 ## Build
 

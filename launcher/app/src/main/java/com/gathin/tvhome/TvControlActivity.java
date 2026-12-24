@@ -126,10 +126,11 @@ public final class TvControlActivity extends Activity {
         content.addView(row); 
     }
     private void showHome() {
-        page("Home", "Manage and diagnose your TV without cloud accounts or Home Assistant.");
+        page("Home", "Manage and diagnose your TV, with optional smart-home controls.");
         row("Applications\nLaunch and inspect apps", () -> showApps("All"), "Storage\nSpace and selected files", this::showStorage);
         row("System\nDevice and memory", this::showSystem, "Network\nLocal connectivity", this::showNetwork);
         row("Launcher settings", () -> launch(new Intent(this, LauncherSettingsActivity.class)), "TV settings", () -> launch(new Intent(Settings.ACTION_SETTINGS)));
+        addButton("Home Assistant", () -> launch(new Intent(this, HomeAssistantActivity.class)));
         addButton("About and recovery", this::showAbout); addButton("Back to Home screen", this::finish);
         firstFocus();
     }

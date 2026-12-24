@@ -85,6 +85,7 @@
         android:banner="@drawable/homescreen_banner"
         android:theme="@style/Theme.TvHome"
         android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:localeConfig="@xml/locales_config"
         android:process="${launcherProcessName}">
 
@@ -115,6 +116,11 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".HomeAssistantActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
 
         <activity
             android:name=".TvControlActivity"

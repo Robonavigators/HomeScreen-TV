@@ -52,6 +52,7 @@ public final class LauncherSettingsActivity extends Activity {
         setContentView(R.layout.activity_launcher_settings);
         choices = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         findViewById(R.id.tvControlChoice).setOnClickListener(v -> startActivity(new Intent(this, TvControlActivity.class)));
+        findViewById(R.id.homeAssistantChoice).setOnClickListener(v -> startActivity(new Intent(this, HomeAssistantActivity.class)));
         Config config = Config.load(this);
         View reorderChoice = findViewById(R.id.reorderChoice);
         reorderChoice.setVisibility(config.launcherSettingsButton ? View.VISIBLE : View.GONE);
