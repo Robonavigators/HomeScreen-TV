@@ -1,8 +1,8 @@
-# HomeScreen TV Installer
+# HomeScreen TV Installer for Phone
 
 Android phone companion for installing HomeScreen TV without a laptop.
 
-1. Install [HomeScreen TV Installer](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-Installer.apk) on your Android phone once the companion build is published.
+1. Install [HomeScreen TV Installer for Phone](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-Installer-for-Phone.apk) on your Android phone once the companion build is published.
 2. Enable USB debugging on your own TV using its developer settings. Wired ADB requires a real USB device/debug port on the TV and USB host/OTG support on the phone; ordinary TV USB-A ports are generally hosts, not ADB device ports. Never connect two USB-A host ports together.
 3. Connect the correct data cable, choose **Connect with USB**, allow Android USB access on the phone, and authorize the RSA prompt on the TV. For TVs that already expose authenticated legacy ADB over a trusted private Wi-Fi network, enter the TV's IP and port instead. USB debugging alone does not necessarily enable ADB over Wi-Fi.
 4. Confirm the displayed Android TV model and SDK, then choose **Download & install on TV**. The companion downloads the optimized Latest APK from the official repository and checks its SHA-256 and package ID before transfer. It verifies package installation, removes its own temporary file when possible, and leaves other apps and system settings untouched.

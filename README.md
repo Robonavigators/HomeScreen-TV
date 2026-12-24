@@ -12,7 +12,7 @@ A native, TV-first launcher and management toolkit by Robonavigators, based on t
 
 On an Android TV / Google TV that supports sideloading, use a TV browser or a downloader app to open the APK link, then follow Android's installation prompt. Alternatively, download the APK on your phone and transfer it to the TV. See the [remote-only installation guide](docs/INSTALL.md) for steps, compatibility, updates and safe recovery.
 
-**Phone installer:** [Download the HomeScreen TV Installer APK](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-Installer.apk) when the companion is published. It uses explicitly authorized USB ADB (OTG/device port), or an already-enabled authenticated legacy network ADB endpoint, to download, verify and install only this launcher. See [Phone installer](docs/PHONE-INSTALLER.md). Physical USB/TV pairing is not yet validated.
+**Phone installer:** [Download the HomeScreen TV Installer for Phone APK](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-Installer-for-Phone.apk) when the companion is published. It uses explicitly authorized USB ADB (OTG/device port), or an already-enabled authenticated legacy network ADB endpoint, to download, verify and install only this launcher. See [Phone installer](docs/PHONE-INSTALLER.md). Physical USB/TV pairing is not yet validated.
 
 The APK is a development build, not a firmware image or stable release. Keep your stock launcher installed. Actual physical TV compatibility has not yet been verified.
 

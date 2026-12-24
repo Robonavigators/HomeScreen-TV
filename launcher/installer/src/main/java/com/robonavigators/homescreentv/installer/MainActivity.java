@@ -61,7 +61,7 @@ public final class MainActivity extends Activity {
         ContextCompat.registerReceiver(this,permission,filter,ContextCompat.RECEIVER_NOT_EXPORTED);
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xfff5f7fb);
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(22),dp(24),dp(22),dp(24));scroll.addView(box);
-        box.addView(label("HomeScreen TV",30,true));box.addView(label("PHONE INSTALLER  •  DEVELOPMENT BUILD",13,true));
+        box.addView(label("HomeScreen TV Installer for Phone",27,true));box.addView(label("ANDROID PHONE  •  DEVELOPMENT BUILD",13,true));
         box.addView(label("Install the latest verified launcher on your own Android TV, with no laptop.",17,false));
         box.addView(label("1. Connect your TV",20,true));
         box.addView(label("Enable USB debugging on the TV yourself. For a wired connection, your TV must have an actual USB device/debug port and your Android phone must support USB host (OTG). Never connect two USB-A host ports.",14,false));
