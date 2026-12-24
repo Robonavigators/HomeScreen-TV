@@ -40,13 +40,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
       - name: Compile, test and lint native launcher and utilities
         working-directory: launcher
-        run: bash gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest :installer:testDebugUnitTest :installer:lintDebug :installer:assembleDebug
+        run: bash gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease assembleDebugAndroidTest
       - name: Measure APK sizes and checksum each development APK
         run: |
           mkdir -p development
           cp launcher/app/build/outputs/apk/debug/app-debug.apk development/HomeScreen-TV-dev-debug.apk
           cp launcher/app/build/outputs/apk/release/app-release.apk development/HomeScreen-TV-dev-optimized.apk
-          cp launcher/installer/build/outputs/apk/debug/installer-debug.apk development/HomeScreen-TV-Installer-for-Phone.apk
           cd development
           sha256sum *.apk > SHA256SUMS
           wc -c *.apk | tee -a "$GITHUB_STEP_SUMMARY"
@@ -129,10 +128,8 @@ jobs:
           cd development
           test -f HomeScreen-TV-dev-debug.apk
           test -f HomeScreen-TV-dev-optimized.apk
-          test -f HomeScreen-TV-Installer-for-Phone.apk
           test -f SHA256SUMS
-          test "$(wc -l < SHA256SUMS)" -eq 3
-          grep -Eq '^[0-9a-f]{64}  HomeScreen-TV-Installer-for-Phone\.apk$' SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 2
           grep -Eq '^[0-9a-f]{64}  HomeScreen-TV-dev-debug\.apk$' SHA256SUMS
           grep -Eq '^[0-9a-f]{64}  HomeScreen-TV-dev-optimized\.apk$' SHA256SUMS
           sha256sum -c SHA256SUMS
@@ -147,13 +144,13 @@ jobs:
           if gh release view "$tag" --json tagName,isDraft,targetCommitish > release.json 2>/dev/null; then
             test "$(jq -r .targetCommitish release.json)" = "$GITHUB_SHA"
           else
-            gh release create "$tag" HomeScreen-TV-dev-debug.apk HomeScreen-TV-dev-optimized.apk HomeScreen-TV-Installer-for-Phone.apk SHA256SUMS \
+            gh release create "$tag" HomeScreen-TV-dev-debug.apk HomeScreen-TV-dev-optimized.apk SHA256SUMS \
               --draft --target "$GITHUB_SHA" --title "HomeScreen TV development build ${GITHUB_SHA:0:12}" \
-              --notes "Development build (debug-signed, not a stable or production release). Source: $GITHUB_SHA. Build, Android lint, unit tests, Android TV emulator navigation and exact APK installation/launch checks passed in GitHub Actions run $GITHUB_RUN_ID. Physical TVs have not been validated. The optimized APK is the smaller variant. Install from a TV browser/downloader or transfer from your phone; no laptop or ADB needed on supported TVs. Instructions: https://github.com/Robonavigators/HomeScreen-TV/blob/main/docs/INSTALL.md . Development signing may vary between builds; do not uninstall automatically if update signatures differ. The phone installer APK uses explicitly authorized ADB; its unit tests and lint pass, but real USB hardware and phone-to-TV pairing are not yet validated. Instructions: https://github.com/Robonavigators/HomeScreen-TV/blob/main/docs/PHONE-INSTALLER.md . SHA256SUMS verifies all three APKs. Upstream CleanYourTV and asset license notices are included. Newly authored Robonavigators code licensing remains pending."
+              --notes "Development build (debug-signed, not a stable or production release). Source: $GITHUB_SHA. Build, Android lint, unit tests, Android TV emulator navigation and exact APK installation/launch checks passed in GitHub Actions run $GITHUB_RUN_ID. Physical TVs have not been validated. The optimized APK is the smaller variant. Install from a TV browser/downloader or transfer from your phone; no laptop or ADB needed on supported TVs. Instructions: https://github.com/Robonavigators/HomeScreen-TV/blob/main/docs/INSTALL.md . Development signing may vary between builds; do not uninstall automatically if update signatures differ. SHA256SUMS verifies both files. Upstream CleanYourTV and asset license notices are included. Newly authored Robonavigators code licensing remains pending."
           fi
           test "$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           mkdir -p verified-upload
-          gh release download "$tag" --pattern 'HomeScreen-TV-dev-*.apk' --pattern HomeScreen-TV-Installer-for-Phone.apk --pattern SHA256SUMS --dir verified-upload
+          gh release download "$tag" --pattern 'HomeScreen-TV-dev-*.apk' --pattern SHA256SUMS --dir verified-upload
           cmp SHA256SUMS verified-upload/SHA256SUMS
           (cd verified-upload && sha256sum -c SHA256SUMS)
           test "$(gh api "repos/$GH_REPO/branches/main" --jq '.commit.sha')" = "$GITHUB_SHA"
