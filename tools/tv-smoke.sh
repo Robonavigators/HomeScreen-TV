@@ -22,7 +22,7 @@ export ANDROID_SERIAL=emulator-5554
 adb start-server
 "$SDK/emulator/emulator" -avd HomeScreenTV -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 3072 -cores 2 > tv-evidence/emulator.log 2>&1 &
 EMU=$!
-trap 'timeout 12 adb logcat -d -t 2500 > tv-evidence/logcat.txt || true; kill "$EMU" 2>/dev/null || true' EXIT
+trap 'timeout 12 adb logcat -d -t 2500 > tv-evidence/logcat.txt || true; timeout 8 adb exec-out screencap -p > tv-evidence/final-screen.png || true; timeout 8 adb shell uiautomator dump /sdcard/homescreen-ci-window.xml >/dev/null 2>&1 && timeout 8 adb pull /sdcard/homescreen-ci-window.xml tv-evidence/final-window.xml || true; kill "$EMU" 2>/dev/null || true' EXIT
 # Only the CI emulator is targeted; no real TV is paired or changed.
 for _ in $(seq 1 65); do
   kill -0 "$EMU" 2>/dev/null || { echo 'TV emulator exited early'; exit 1; }

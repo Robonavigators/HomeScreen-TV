@@ -24,22 +24,27 @@ public class TvControlTest {
     }
     private void see(String label) { assertTrue("Missing: " + label, device.wait(Until.hasObject(By.text(label)), TIMEOUT)); }
 
+    private void focus(String label) {
+        assertTrue("Remote focus missing: " + label,
+                device.wait(Until.hasObject(By.textStartsWith(label).focused(true)), TIMEOUT));
+    }
+
     @Test public void dashboardViaSettingsAndBackNavigation() {
         open(LauncherSettingsActivity.class);
         assertTrue(device.wait(Until.hasObject(By.text("TV Control")), TIMEOUT));
         // Open the documented entry point; D-pad-only navigation is then checked across utilities.
         device.findObject(By.text("TV Control")).click();
         see("Your TV. Your control.");
-        device.pressDPadCenter(); see("Applications");
+        focus("Applications"); device.pressDPadCenter(); see("Applications");
         device.pressBack(); see("Your TV. Your control.");
-        device.pressDPadRight(); device.pressDPadCenter(); see("Storage");
+        focus("Applications"); device.pressDPadRight(); focus("Storage"); device.pressDPadCenter(); see("Storage");
         assertTrue(device.wait(Until.hasObject(By.textStartsWith("Available to apps:")), TIMEOUT));
         device.pressBack(); see("Your TV. Your control.");
-        device.pressDPadDown(); device.pressDPadCenter(); see("System");
+        focus("Applications"); device.pressDPadDown(); focus("System"); device.pressDPadCenter(); see("System");
         assertTrue(device.wait(Until.hasObject(By.textStartsWith("Manufacturer / model:")), TIMEOUT));
         device.pressBack(); see("Your TV. Your control.");
-        device.pressDPadDown(); device.pressDPadRight(); device.pressDPadCenter(); see("Network");
+        focus("Applications"); device.pressDPadDown(); focus("System"); device.pressDPadRight(); focus("Network"); device.pressDPadCenter(); see("Network");
         see("DNS test not run.");
-        device.pressBack(); see("Your TV. Your control.");
+        device.pressBack(); see("Your TV. Your control."); focus("Applications");
     }
 }

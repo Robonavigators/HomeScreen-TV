@@ -75,7 +75,7 @@ public final class TvControlActivity extends Activity {
     private Button button(String label, Runnable action) {
         Button b = new Button(this); b.setText(label); b.setAllCaps(false); b.setTextSize(18); b.setTextColor(INK);
         b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START); b.setPadding(dp(18), dp(10), dp(18), dp(10));
-        b.setMinHeight(dp(56)); b.setFocusable(true); b.setId(View.generateViewId());
+        b.setMinHeight(dp(56)); b.setFocusable(true); b.setFocusableInTouchMode(true); b.setId(View.generateViewId());
         StateListDrawable state = new StateListDrawable();
         state.addState(new int[]{android.R.attr.state_focused}, panel(0xFF304767, true));
         state.addState(new int[]{}, panel(PANEL, false)); b.setBackground(state);
@@ -85,14 +85,27 @@ public final class TvControlActivity extends Activity {
         Button b = button(title, action); LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(8); content.addView(b, lp);
     }
-    private void firstFocus() {
-        for (int i=0; i<content.getChildCount(); i++) {
-            View v = content.getChildAt(i);
-            if (v instanceof Button) { v.requestFocus(); return; }
-            if (v instanceof LinearLayout) {
-                LinearLayout row = (LinearLayout) v;
-                if (row.getChildCount() > 0 && row.getChildAt(0) instanceof Button) { row.getChildAt(0).requestFocus(); return; }
+    // Keep remote navigation usable even when this screen was opened by touch or a mouse.
+    private boolean focusButton(View v) {
+        if (v instanceof Button && v.isEnabled()) {
+            return v.requestFocus();
+        }
+        if (v instanceof LinearLayout) {
+            LinearLayout row = (LinearLayout) v;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                if (focusButton(row.getChildAt(i))) return true;
             }
+        }
+        return false;
+    }
+    private void firstFocus() {
+        if (!focusButton(content)) {
+            LinearLayout current = content;
+            current.post(() -> {
+                if (!isFinishing() && content == current && current.findFocus() == null) {
+                    focusButton(current);
+                }
+            });
         }
     }
     private void page(String title, String message) {
