@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.*;
 import com.cgutman.adblib.AdbCrypto;
+import androidx.core.content.ContextCompat;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +58,7 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xff102642);
         usb=(UsbManager)getSystemService(USB_SERVICE);
         IntentFilter filter=new IntentFilter(ACTION_USB);
-        if(Build.VERSION.SDK_INT>=33)registerReceiver(permission,filter,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(permission,filter);
+        ContextCompat.registerReceiver(this,permission,filter,ContextCompat.RECEIVER_NOT_EXPORTED);
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xfff5f7fb);
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(22),dp(24),dp(22),dp(24));scroll.addView(box);
         box.addView(label("HomeScreen TV",30,true));box.addView(label("PHONE INSTALLER  •  DEVELOPMENT BUILD",13,true));
