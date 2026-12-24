@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p tv-evidence
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK unavailable}}"
+IMAGE='system-images;android-34;android-tv;x86'
+sdkmanager="$SDK/cmdline-tools/latest/bin/sdkmanager"
+if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(find "$SDK/cmdline-tools" -path '*/bin/sdkmanager' -print | sort -V | tail -1)"; fi
+[[ -x "$sdkmanager" ]] || { echo 'Android command-line tools unavailable' >&2; exit 1; }
+[[ -c /dev/kvm ]] || { echo 'No KVM on the GitHub runner' >&2; exit 1; }
+sudo chgrp "$(id -gn)" /dev/kvm
+sudo chmod g+rw /dev/kvm
+"$sdkmanager" --sdk_root="$SDK" emulator platform-tools "$IMAGE" platforms\;android-34 build-tools\;34.0.0
+unset ANDROID_SDK_HOME
+export ANDROID_USER_HOME="$RUNNER_TEMP/homescreen-android"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+"${sdkmanager%/*}/avdmanager" create avd --force --name HomeScreenTV --package "$IMAGE" --device tv_720p --path "$ANDROID_AVD_HOME/HomeScreenTV.avd" <<< no
+[[ -f "$ANDROID_AVD_HOME/HomeScreenTV.ini" ]]
+export PATH="$SDK/platform-tools:$PATH"
+export ANDROID_SERIAL=emulator-5554
+adb start-server
+"$SDK/emulator/emulator" -avd HomeScreenTV -port 5554 -accel on -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 3072 -cores 2 > tv-evidence/emulator.log 2>&1 &
+EMU=$!
+trap 'timeout 12 adb logcat -d -t 2500 > tv-evidence/logcat.txt || true; kill "$EMU" 2>/dev/null || true' EXIT
+# Only the CI emulator is targeted; no real TV is paired or changed.
+for _ in $(seq 1 65); do
+  kill -0 "$EMU" 2>/dev/null || { echo 'TV emulator exited early'; exit 1; }
+  state="$(timeout 5 adb get-state 2>/dev/null || true)"
+  if [[ "$state" == 'device' && "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]]; then break; fi
+  sleep 3
+done
+[[ "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+adb shell pm list features | grep -Fx 'feature:android.software.leanback' | tee tv-evidence/tv-features.txt
+adb shell input keyevent KEYCODE_WAKEUP
+(cd launcher && bash gradlew --no-daemon assembleDebug assembleDebugAndroidTest)
+APP=com.robonavigators.homescreentv
+HOME_ACTIVITY="$APP/com.gathin.tvhome.MainActivity"
+adb install -r launcher/app/build/outputs/apk/debug/app-debug.apk
+# The APK/test APK come from the same Gradle invocation and debug key.
+adb install -r -t launcher/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+timeout 120 adb shell am instrument -w -r "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee tv-evidence/instrumentation.log
+grep -Fx 'OK (1 test)' tv-evidence/instrumentation.log
+for attempt in 1 2 3; do
+  adb shell am force-stop "$APP"
+  adb shell am start -W -n "$HOME_ACTIVITY" | tee "tv-evidence/startup-$attempt.txt"
+  grep -Eq 'Status: ok' "tv-evidence/startup-$attempt.txt"
+  sleep 2
+  adb shell dumpsys meminfo "$APP" > "tv-evidence/memory-$attempt.txt"
+done
+adb exec-out screencap -p > tv-evidence/launcher.png
+{
+  echo '### Android TV API 34 emulator (3 GB RAM, 2 cores; not physical TV)'
+  grep -H -E 'TotalTime|WaitTime' tv-evidence/startup-*.txt
+  echo 'PSS snapshots (KiB):'
+  grep -H -E 'TOTAL PSS|TOTAL +[0-9]+' tv-evidence/memory-*.txt || true
+} >> "$GITHUB_STEP_SUMMARY"

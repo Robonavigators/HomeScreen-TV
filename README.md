@@ -1,1 +1,33 @@
-# HomeScreen-TV
+# HomeScreen TV
+
+**Your TV. Your control.**
+
+A native, TV-first launcher and management toolkit by Robonavigators, based on the [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher by Gathin and its contributors. Created by Rayyan Sharfaz Sait, one of the founders of Robonavigators.
+
+**Development status:** Phase 1 / MVP in progress. Not a stable release. No physical TV compatibility or performance claim is made until measured. The final license for newly authored Robonavigators code awaits owner approval; see [LICENSE-STATUS.md](LICENSE-STATUS.md).
+
+## What is implemented in this development candidate
+
+- Original native Java/XML CleanYourTV launcher, app grid/dock, focus, reordering, settings, themes and clock.
+- A separate package (`com.robonavigators.homescreentv`), original branding, and TV Control via Launcher settings or the Home settings menu (hold OK on the gear).
+- TV Control: visible launchable apps, system/user filtering, package and version details, app launch and system app information; local internal storage and selected-file metadata; system information, RAM, display and uptime; local network status, routes, DNS and an explicit DNS-resolution test.
+- Native controls, no mandatory cloud or smart home. Unsupported readings are labeled unavailable.
+
+The development build does not disable system apps, enable ADB, clear other apps' caches, install APKs or take over Home automatically. Full debloating, APK installer, secure companion/file transfer and optional Home Assistant are later milestones, not implemented features. Storage is read-only and limited to Android's supported APIs.
+
+## Build
+
+JDK 17 and Android SDK 34, minimum Android 8.0 (API 26), using the checked-in upstream Gradle wrapper. GitHub Actions produces debug development artifacts, tests/lints, and separately attempts Android TV emulator navigation and benchmark capture. The optimized development variant uses upstream debug signing, not a production signing key.
+
+```sh
+cd launcher
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+Try the app as a normal launcher activity first on a test TV. Do not disable or uninstall the stock launcher. See [Recovery](docs/RECOVERY.md) before changing default Home.
+
+## Attribution
+
+The upstream source is pinned to [`2e51b292`](https://github.com/Gathin23/cleanyourtv/tree/2e51b2920d3c1162cdc1cbbcb760ff745a34e29a). Upstream remains MIT. Original notices and separately licensed fonts/icons are retained in `licenses/`; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is independent and not endorsed by CleanYourTV, Android TV manufacturers, Google or Apple.
+
+[Development roadmap](ROADMAP.md) · [Compatibility](docs/COMPATIBILITY.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

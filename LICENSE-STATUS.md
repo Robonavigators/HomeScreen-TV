@@ -1,0 +1,3 @@
+# Licensing status (development)
+
+The existing repository's original `LICENSE` file is retained unchanged; it is not a selection or finalization of a custom license for newly authored HomeScreen TV additions. CleanYourTV material remains under its original MIT permission terms, reproduced in `licenses/CleanYourTV-MIT.txt`. Separate asset licenses remain in force. The original Robonavigators additions are pending the project owner's explicit final licensing decision; no additional license grant for those additions is represented by this development status notice. Do not describe the whole project as open-source until the licensing decision is made. Do not remove existing grants or notices for material already licensed.

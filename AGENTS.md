@@ -1,0 +1,3 @@
+# HomeScreen TV engineering
+
+Keep the imported native launcher architecture. Read THIRD_PARTY_NOTICES.md, LICENSE-STATUS.md, SECURITY.md and docs/RECOVERY.md before making changes. Preserve upstream notice/license terms and the fixed separate app ID. No custom license approval or stable release is assumed. Use supported Android APIs, explicitly label unavailable readings and keep network probes user-initiated. Never disable core packages, grant privileges, bypass device authentication or remove the stock launcher. Test against exact commit, report actual evidence, and keep CI permissions read-only for development. Physical tests require actual authorized hardware.
