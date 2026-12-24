@@ -146,7 +146,7 @@ jobs:
           else
             gh release create "$tag" HomeScreen-TV-dev-debug.apk HomeScreen-TV-dev-optimized.apk SHA256SUMS \
               --draft --target "$GITHUB_SHA" --title "HomeScreen TV development build ${GITHUB_SHA:0:12}" \
-              --notes "Development build (debug-signed, not a stable or production release). Source: $GITHUB_SHA. Build, Android lint, unit tests, Android TV emulator navigation and exact APK installation/launch checks passed in GitHub Actions run $GITHUB_RUN_ID. Physical TVs have not been validated. The optimized APK is the smaller variant. SHA256SUMS verifies both files. Upstream CleanYourTV and asset license notices are included. Newly authored Robonavigators code licensing remains pending."
+              --notes "Development build (debug-signed, not a stable or production release). Source: $GITHUB_SHA. Build, Android lint, unit tests, Android TV emulator navigation and exact APK installation/launch checks passed in GitHub Actions run $GITHUB_RUN_ID. Physical TVs have not been validated. The optimized APK is the smaller variant. Install from a TV browser/downloader or transfer from your phone; no laptop or ADB needed on supported TVs. Instructions: https://github.com/Robonavigators/HomeScreen-TV/blob/main/docs/INSTALL.md . Development signing may vary between builds; do not uninstall automatically if update signatures differ. SHA256SUMS verifies both files. Upstream CleanYourTV and asset license notices are included. Newly authored Robonavigators code licensing remains pending."
           fi
           test "$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           mkdir -p verified-upload

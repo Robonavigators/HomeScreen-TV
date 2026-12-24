@@ -6,6 +6,14 @@ A native, TV-first launcher and management toolkit by Robonavigators, based on t
 
 **Development status:** Phase 1 / MVP in progress. Not a stable release. Successful main builds may be published automatically to GitHub Latest as explicitly labeled debug-signed development releases after build, lint, unit tests, TV emulator navigation, and exact APK installation/launch checks pass. No physical TV compatibility or performance claim is made until measured. The final license for newly authored Robonavigators code awaits owner approval; see [LICENSE-STATUS.md](LICENSE-STATUS.md).
 
+## Install on your TV (no computer or ADB)
+
+[**Download HomeScreen TV (optimized APK)**](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-dev-optimized.apk) · [All releases and checksums](https://github.com/Robonavigators/HomeScreen-TV/releases/latest)
+
+On an Android TV / Google TV that supports sideloading, use a TV browser or a downloader app to open the APK link, then follow Android's installation prompt. Alternatively, download the APK on your phone and transfer it to the TV. See the [remote-only installation guide](docs/INSTALL.md) for steps, compatibility, updates and safe recovery.
+
+The APK is a development build, not a firmware image or stable release. Keep your stock launcher installed. Actual physical TV compatibility has not yet been verified.
+
 ## What is implemented in this development candidate
 
 - Original native Java/XML CleanYourTV launcher, app grid/dock, focus, reordering, settings, themes and clock.
