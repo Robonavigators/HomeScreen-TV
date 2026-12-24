@@ -83,8 +83,14 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platforms;android-34 build-tools;34.0.0
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1
-      - name: Boot TV emulator and measure development startup
+      - uses: actions/download-artifact@v4
+        with:
+          name: HomeScreen-TV-development
+          path: development
+      - name: Boot TV emulator and measure exact development APK startup
         run: bash tools/tv-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -94,3 +100,61 @@ jobs:
             tv-evidence/
             launcher/app/build/outputs/androidTest-results/connected/
           if-no-files-found: warn
+
+  publish-development:
+    name: Publish verified development build
+    needs: [build, tv-emulator]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: homescreen-tv-latest
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HomeScreen-TV-development
+          path: development
+      - name: Verify and publish exact verified APKs as Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd development
+          test -f HomeScreen-TV-dev-debug.apk
+          test -f HomeScreen-TV-dev-optimized.apk
+          test -f SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 2
+          grep -Eq '^[0-9a-f]{64}  HomeScreen-TV-dev-debug\.apk$' SHA256SUMS
+          grep -Eq '^[0-9a-f]{64}  HomeScreen-TV-dev-optimized\.apk$' SHA256SUMS
+          sha256sum -c SHA256SUMS
+          main="$(gh api "repos/$GH_REPO/branches/main" --jq '.commit.sha')"
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo 'A newer main commit exists; do not publish this older run.'
+            exit 0
+          fi
+          tag="dev-${GITHUB_SHA:0:12}-$GITHUB_RUN_ID"
+          # A GitHub pre-release cannot be Latest. Label this ordinary release a development build,
+          # not stable/production; it uses debug signing and no real-TV validation is claimed.
+          if gh release view "$tag" --json tagName,isDraft,targetCommitish > release.json 2>/dev/null; then
+            test "$(jq -r .targetCommitish release.json)" = "$GITHUB_SHA"
+          else
+            gh release create "$tag" HomeScreen-TV-dev-debug.apk HomeScreen-TV-dev-optimized.apk SHA256SUMS \
+              --draft --target "$GITHUB_SHA" --title "HomeScreen TV development build ${GITHUB_SHA:0:12}" \
+              --notes "Development build (debug-signed, not a stable or production release). Source: $GITHUB_SHA. Build, Android lint, unit tests, Android TV emulator navigation and exact APK installation/launch checks passed in GitHub Actions run $GITHUB_RUN_ID. Physical TVs have not been validated. The optimized APK is the smaller variant. SHA256SUMS verifies both files. Upstream CleanYourTV and asset license notices are included. Newly authored Robonavigators code licensing remains pending."
+          fi
+          test "$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          mkdir -p verified-upload
+          gh release download "$tag" --pattern 'HomeScreen-TV-dev-*.apk' --pattern SHA256SUMS --dir verified-upload
+          cmp SHA256SUMS verified-upload/SHA256SUMS
+          (cd verified-upload && sha256sum -c SHA256SUMS)
+          test "$(gh api "repos/$GH_REPO/branches/main" --jq '.commit.sha')" = "$GITHUB_SHA"
+          gh release edit "$tag" --draft=false --latest
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$tag"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')" = "$GITHUB_SHA"
+          echo "Published verified development build $tag" >> "$GITHUB_STEP_SUMMARY"

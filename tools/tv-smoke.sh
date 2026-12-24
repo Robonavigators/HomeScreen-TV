@@ -41,14 +41,25 @@ adb install -r launcher/app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t launcher/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 timeout 120 adb shell am instrument -w -r "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee tv-evidence/instrumentation.log
 grep -Fx 'OK (1 test)' tv-evidence/instrumentation.log
-for attempt in 1 2 3; do
-  adb shell am force-stop "$APP"
-  adb shell am start -W -n "$HOME_ACTIVITY" | tee "tv-evidence/startup-$attempt.txt"
-  grep -Eq 'Status: ok' "tv-evidence/startup-$attempt.txt"
-  sleep 2
-  adb shell dumpsys meminfo "$APP" > "tv-evidence/memory-$attempt.txt"
+# Verify the exact artifacts to be published, not just a fresh build from the same source.
+(cd development && sha256sum -c SHA256SUMS)
+# Only the app/test package in the disposable CI emulator is removed for signature isolation.
+adb uninstall "$APP.test"
+adb uninstall "$APP"
+for variant in debug optimized; do
+  adb install "development/HomeScreen-TV-dev-$variant.apk" | tee "tv-evidence/install-$variant.txt"
+  grep -q 'Success' "tv-evidence/install-$variant.txt"
+  for attempt in 1 2 3; do
+    adb shell am force-stop "$APP"
+    adb shell am start -W -n "$HOME_ACTIVITY" | tee "tv-evidence/startup-$variant-$attempt.txt"
+    grep -Eq 'Status: ok' "tv-evidence/startup-$variant-$attempt.txt"
+    sleep 2
+    adb shell pidof "$APP" > /dev/null
+    adb shell dumpsys meminfo "$APP" > "tv-evidence/memory-$variant-$attempt.txt"
+  done
+  adb exec-out screencap -p > "tv-evidence/launcher-$variant.png"
+  if [[ "$variant" == debug ]]; then adb uninstall "$APP"; fi
 done
-adb exec-out screencap -p > tv-evidence/launcher.png
 {
   echo '### Android TV API 34 emulator (3 GB RAM, 2 cores; not physical TV)'
   grep -H -E 'TotalTime|WaitTime' tv-evidence/startup-*.txt
