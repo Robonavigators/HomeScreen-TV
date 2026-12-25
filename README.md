@@ -6,6 +6,20 @@ A native, TV-first launcher and management toolkit by Robonavigators, based on t
 
 **Development status:** Phase 1 / MVP in progress. Not a stable release. Successful main builds may be published automatically to GitHub Latest as explicitly labeled debug-signed development releases after build, lint, unit tests, TV emulator navigation, and exact APK installation/launch checks pass. No physical TV compatibility or performance claim is made until measured. The final license for newly authored Robonavigators code awaits owner approval; see [LICENSE-STATUS.md](LICENSE-STATUS.md).
 
+## Interface
+
+![HomeScreen TV launcher with five columns, navy theme, Home Assistant and TV Control shortcuts](docs/screenshots/launcher-optimized.png)
+
+| Home Assistant | TV Control |
+| :---: | :---: |
+| ![Home Assistant setup and device controls](docs/screenshots/home-assistant.png) | ![TV Control dashboard](docs/screenshots/tv-control.png) |
+
+| Optional default launcher | System information |
+| :---: | :---: |
+| ![First-open default launcher invitation](docs/screenshots/default-prompt.png) | ![System diagnostics on Android TV](docs/screenshots/system.png) |
+
+*Actual Android TV API 34 emulator captures from [successful build 51728081727](https://github.com/Robonavigators/HomeScreen-TV/actions/runs/51728081727), not mockups. The launcher image is from the exact optimized development APK; other screens are from the same-source debug instrumentation run. Home Assistant is not connected in the test, and the system readings are for the emulator only.*
+
 ## Install on your TV (no computer or ADB)
 
 [**Download HomeScreen TV (optimized APK)**](https://github.com/Robonavigators/HomeScreen-TV/releases/latest/download/HomeScreen-TV-dev-optimized.apk) · [All releases and checksums](https://github.com/Robonavigators/HomeScreen-TV/releases/latest)
