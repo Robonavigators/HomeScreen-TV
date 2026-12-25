@@ -1,4 +1,6 @@
-# HomeScreen TV
+<p align="center">
+  <img src="docs/branding/homescreen-tv-logo.png" alt="HomeScreen TV" width="720">
+</p>
 
 **Your TV. Your control.**
 
