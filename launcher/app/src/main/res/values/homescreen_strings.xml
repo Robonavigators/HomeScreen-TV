@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tv_control">TV Control</string>
+    <string name="default_home_prompt_title">Make HomeScreen TV your default launcher?</string>
+    <string name="default_home_prompt_body">Choose HomeScreen TV if you want the Home button to open it. Android will ask you to confirm. Your original launcher remains installed; change back anytime in Launcher settings.</string>
+    <string name="default_home_prompt_later">Not now</string>
+    <string name="default_home_prompt_choose">Choose default</string>
 </resources>

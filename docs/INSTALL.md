@@ -17,7 +17,7 @@ Download the same APK on your phone. Transfer the file to the TV using a trusted
 
 ## Choosing HomeScreen TV as Home (optional)
 
-Try the launcher as a normal app first. If your TV allows selecting the Home app, use its supported Home/default-app settings; HomeScreen TV also offers **TV Control → About and recovery → Open Home settings**. Some OEMs do not support this choice. In that case keep using the app normally; do not disable the stock launcher or force a replacement. See [Recovery](RECOVERY.md).
+On first opening HomeScreen TV, if it is not already your default Home app, you will see a one-time optional invitation. **Not now** leaves your current launcher untouched. **Choose default** opens Android's supported Home-role confirmation or Home settings; select HomeScreen TV only if you want it. You can change back through **Launcher settings → Choose default home**. The first-open invitation does not recur once dismissed. Some OEMs do not support this choice. In that case keep using the app normally; do not disable the stock launcher or force a replacement. See [Recovery](RECOVERY.md).
 
 ## Updates
 

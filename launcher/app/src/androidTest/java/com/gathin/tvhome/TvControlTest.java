@@ -29,6 +29,33 @@ public class TvControlTest {
                 device.wait(Until.hasObject(By.textStartsWith(label).focused(true)), TIMEOUT));
     }
 
+    @Test public void compactHomeAndOptionalDefaultLauncher() {
+        android.content.Context target = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertEquals(5, target.getResources().getInteger(R.integer.columns));
+        // A fresh install on CI normally has its stock Home selected. Never change that selection.
+        boolean wasDefault = DefaultHomePrompt.isDefaultHome(target);
+        target.getSharedPreferences(DefaultHomePrompt.PREFS, android.content.Context.MODE_PRIVATE)
+                .edit().remove(DefaultHomePrompt.OFFERED).commit();
+        open(MainActivity.class);
+        String title = "Make HomeScreen TV your default launcher?";
+        if (!wasDefault) {
+            see(title);
+            assertTrue("Decline action should have D-pad focus", device.wait(Until.hasObject(
+                    By.text(java.util.regex.Pattern.compile("(?i)not now")).focused(true)), TIMEOUT));
+            device.pressDPadCenter();
+            assertTrue("Prompt should dismiss", device.wait(Until.gone(By.text(title)), TIMEOUT));
+        } else {
+            assertFalse("Already-default launch must not prompt", device.hasObject(By.text(title)));
+        }
+        assertEquals(wasDefault, DefaultHomePrompt.isDefaultHome(target));
+        assertTrue(target.getSharedPreferences(DefaultHomePrompt.PREFS, android.content.Context.MODE_PRIVATE)
+                .getBoolean(DefaultHomePrompt.OFFERED, false));
+        device.pressHome();
+        device.waitForIdle();
+        open(MainActivity.class);
+        assertFalse("Prompt must not reappear after the first decision", device.hasObject(By.text(title)));
+    }
+
     @Test public void dashboardViaSettingsAndBackNavigation() {
         open(LauncherSettingsActivity.class);
         assertTrue(device.wait(Until.hasObject(By.text("TV Control")), TIMEOUT));

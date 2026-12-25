@@ -40,7 +40,7 @@ adb install -r launcher/app/build/outputs/apk/debug/app-debug.apk
 # The APK/test APK come from the same Gradle invocation and debug key.
 adb install -r -t launcher/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 timeout 120 adb shell am instrument -w -r "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee tv-evidence/instrumentation.log
-grep -Fx 'OK (1 test)' tv-evidence/instrumentation.log
+grep -Fx 'OK (2 tests)' tv-evidence/instrumentation.log
 # Verify the exact artifacts to be published, not just a fresh build from the same source.
 (cd development && sha256sum -c SHA256SUMS)
 # Only the app/test package in the disposable CI emulator is removed for signature isolation.
