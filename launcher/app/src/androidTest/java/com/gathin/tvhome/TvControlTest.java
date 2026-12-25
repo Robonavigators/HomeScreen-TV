@@ -22,6 +22,13 @@ public class TvControlTest {
         device.waitForIdle();
         assertEquals("com.robonavigators.homescreentv", device.getCurrentPackageName());
     }
+    private void capture(String name) {
+        android.content.Context target = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        device.waitForIdle();
+        java.io.File out = new java.io.File(target.getFilesDir(), "ci-" + name + ".png");
+        assertTrue("Screenshot failed: " + name, device.takeScreenshot(out) && out.length() > 0);
+    }
+
     private void see(String label) { assertTrue("Missing: " + label, device.wait(Until.hasObject(By.text(label)), TIMEOUT)); }
 
     private void focus(String label) {
@@ -40,6 +47,7 @@ public class TvControlTest {
         String title = "Make HomeScreen TV your default launcher?";
         if (!wasDefault) {
             see(title);
+            capture("default-prompt");
             assertTrue("Decline action should have D-pad focus", device.wait(Until.hasObject(
                     By.text(java.util.regex.Pattern.compile("(?i)not now")).focused(true)), TIMEOUT));
             device.pressDPadCenter();
@@ -61,24 +69,43 @@ public class TvControlTest {
         assertEquals(target.getPackageName(), device.getCurrentPackageName());
         assertFalse("Prompt must not reappear after the first decision", device.hasObject(By.text(title)));
         assertEquals(wasDefault, DefaultHomePrompt.isDefaultHome(target));
+        assertTrue(device.hasObject(By.res(target.getPackageName(), "btnSmartHome")));
+        assertTrue(device.hasObject(By.res(target.getPackageName(), "btnTvControl")));
+        capture("launcher");
+        // Exercise the newly exposed smart-home entry point, without connecting to any real server.
+        device.findObject(By.res(target.getPackageName(), "btnSmartHome")).click();
+        see("Home Assistant"); see("Connect to Home Assistant");
+        capture("home-assistant-direct");
+        device.pressBack();
+        assertTrue(device.wait(Until.hasObject(By.res(target.getPackageName(), "btnTvControl")), TIMEOUT));
+        device.findObject(By.res(target.getPackageName(), "btnTvControl")).click();
+        see("Your TV. Your control.");
+        device.pressBack();
+        assertTrue(device.wait(Until.hasObject(By.res(target.getPackageName(), "btnTvControl")), TIMEOUT));
     }
 
     @Test public void dashboardViaSettingsAndBackNavigation() {
         open(LauncherSettingsActivity.class);
         assertTrue(device.wait(Until.hasObject(By.text("TV Control")), TIMEOUT));
+        capture("launcher-settings");
         // Open the documented entry point; D-pad-only navigation is then checked across utilities.
         device.findObject(By.text("TV Control")).click();
         see("Your TV. Your control.");
+        capture("tv-control");
         focus("Applications"); device.pressDPadCenter(); see("Applications");
+        capture("applications");
         device.pressBack(); see("Your TV. Your control.");
         focus("Applications"); device.pressDPadRight(); focus("Storage"); device.pressDPadCenter(); see("Storage");
         assertTrue(device.wait(Until.hasObject(By.textStartsWith("Available to apps:")), TIMEOUT));
+        capture("storage");
         device.pressBack(); see("Your TV. Your control.");
         focus("Applications"); device.pressDPadDown(); focus("System"); device.pressDPadCenter(); see("System");
         assertTrue(device.wait(Until.hasObject(By.textStartsWith("Manufacturer / model:")), TIMEOUT));
+        capture("system");
         device.pressBack(); see("Your TV. Your control.");
         focus("Applications"); device.pressDPadDown(); focus("System"); device.pressDPadRight(); focus("Network"); device.pressDPadCenter(); see("Network");
         see("DNS test not run.");
+        capture("network");
         device.pressBack(); see("Your TV. Your control."); focus("Applications");
         // Remote navigation reaches the optional smart-home panel without a configured server.
         device.pressDPadDown(); focus("System");
@@ -86,6 +113,7 @@ public class TvControlTest {
         device.pressDPadDown(); focus("Home Assistant");
         device.pressDPadCenter(); see("Home Assistant"); see("Connect to Home Assistant");
         see("Not connected. Set up your Home Assistant server.");
+        capture("home-assistant");
         // Fixture parsing: accept lights/switches, reject lock entities and mark unknown state.
         try {
             java.util.List<HomeAssistantApi.Device> devices = HomeAssistantApi.parseDevices(

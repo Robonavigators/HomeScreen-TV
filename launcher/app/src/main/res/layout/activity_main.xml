@@ -393,6 +393,22 @@
                     android:nextFocusDown="@+id/grid" />
 
                 <TextView
+                    android:id="@+id/btnSmartHome"
+                    style="@style/TopButton"
+                    android:text="@string/home_assistant_panel"
+                    android:drawableStart="@drawable/ic_smart_home"
+                    android:singleLine="true"
+                    android:nextFocusDown="@+id/grid" />
+
+                <TextView
+                    android:id="@+id/btnTvControl"
+                    style="@style/TopButton"
+                    android:text="@string/tv_control"
+                    android:drawableStart="@drawable/ic_tv_control"
+                    android:singleLine="true"
+                    android:nextFocusDown="@+id/grid" />
+
+                <TextView
                     android:id="@+id/btnSettings"
                     style="@style/TopButton"
                     android:text="@string/settings"

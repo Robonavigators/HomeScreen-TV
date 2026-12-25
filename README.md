@@ -20,6 +20,7 @@ The APK is a development build, not a firmware image or stable release. Keep you
 - Optional, one-time default Home invitation; Android's own confirmation/picker makes the choice. Not now leaves the stock launcher untouched; existing column settings remain available.
 - A separate package (`com.robonavigators.homescreentv`), original branding, and TV Control via Launcher settings or the Home settings menu (hold OK on the gear).
 - TV Control: visible launchable apps, system/user filtering, package and version details, app launch and system app information; local internal storage and selected-file metadata; system information, RAM, display and uptime; local network status, routes, DNS and an explicit DNS-resolution test.
+- Direct launcher shortcuts for Home Assistant and TV Control, a consistent navy theme, visible app labels and a compact layout with additional rows.
 - Optional [Home Assistant panel](docs/HOME-ASSISTANT.md): explicit connection setup, light and switch state, TV-remote confirmed on/off actions and state verification. No smart-home connection is required for the launcher.
 - Native controls, no mandatory cloud or smart home. Unsupported readings are labeled unavailable.
 

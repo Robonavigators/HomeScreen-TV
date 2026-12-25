@@ -41,6 +41,15 @@ adb install -r launcher/app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t launcher/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 timeout 120 adb shell am instrument -w -r "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tee tv-evidence/instrumentation.log
 grep -Fx 'OK (2 tests)' tv-evidence/instrumentation.log
+# Screenshot evidence from the actual instrumented Android TV UI, not rendered mockups.
+mkdir -p tv-evidence/screens
+for screen in launcher launcher-settings tv-control applications storage system network home-assistant home-assistant-direct; do
+  adb exec-out run-as "$APP" cat "files/ci-$screen.png" > "tv-evidence/screens/$screen.png"
+  test -s "tv-evidence/screens/$screen.png"
+done
+if adb shell run-as "$APP" test -f files/ci-default-prompt.png; then
+  adb exec-out run-as "$APP" cat files/ci-default-prompt.png > tv-evidence/screens/default-prompt.png
+fi
 # Verify the exact artifacts to be published, not just a fresh build from the same source.
 (cd development && sha256sum -c SHA256SUMS)
 # Only the app/test package in the disposable CI emulator is removed for signature isolation.
