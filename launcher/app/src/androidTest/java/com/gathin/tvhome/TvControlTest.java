@@ -52,8 +52,15 @@ public class TvControlTest {
                 .getBoolean(DefaultHomePrompt.OFFERED, false));
         device.pressHome();
         device.waitForIdle();
-        open(MainActivity.class);
+        // MainActivity is singleTask. A second startActivitySync waits for a new
+        // instance that Android will never create; relaunch and verify the real UI instead.
+        target.startActivity(new Intent(target, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        assertTrue("Launcher must return to the foreground", device.wait(Until.hasObject(
+                By.res(target.getPackageName(), "btnSettings")), TIMEOUT));
+        device.waitForIdle();
+        assertEquals(target.getPackageName(), device.getCurrentPackageName());
         assertFalse("Prompt must not reappear after the first decision", device.hasObject(By.text(title)));
+        assertEquals(wasDefault, DefaultHomePrompt.isDefaultHome(target));
     }
 
     @Test public void dashboardViaSettingsAndBackNavigation() {
